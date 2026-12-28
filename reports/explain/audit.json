@@ -1,0 +1,20 @@
+{
+  "xgboost": {
+    "version": "4",
+    "run_id": "0cf03868c3f94f64a8188ebbd9b74964",
+    "shap_version": "0.54.1",
+    "base": 81.48322296142578,
+    "rows": 3272,
+    "max_error": 0.00011142813309561461,
+    "sha256": "c7f14d594d9f07c4775bda9b4f961ee27fabe1a90b8617e8d13dee2bd85bac3a"
+  },
+  "forest": {
+    "version": "3",
+    "run_id": "fde84de78c4d464d838e2d8c4d42b27a",
+    "shap_version": "0.54.1",
+    "base": 81.47870046337921,
+    "rows": 3272,
+    "max_error": 1.5434238775924314e-08,
+    "sha256": "3189c0be2e0e762ec841f6b4cbe68ab37bf2f1459e315b96cf970b5d4c2d5fb3"
+  }
+}

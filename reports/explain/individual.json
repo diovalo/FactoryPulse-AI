@@ -1,0 +1,18 @@
+{
+  "xgboost": {
+    "engine": 3,
+    "cycle": 149,
+    "version": "4",
+    "base": 81.48322296142578,
+    "prediction": 37.93990707397461,
+    "actual": 30
+  },
+  "forest": {
+    "engine": 3,
+    "cycle": 149,
+    "version": "3",
+    "base": 81.47870046337921,
+    "prediction": 37.862366952491946,
+    "actual": 30
+  }
+}

@@ -68,3 +68,7 @@ See [model training](docs/TRAINING.md) for target policy, architecture, replay c
 ## Phase 5 — Local MLOps
 
 [Registry, inference and batch monitoring](reports/mlops/README.md) covers publication, validation gates, pinned prediction and drift reports.
+
+## Phase 6 — Explainable AI
+
+[TreeSHAP results and reproduction](reports/explain/README.md) connect global model importance, individual sensor contributions and degradation trends for XGBoost and Random Forest.
