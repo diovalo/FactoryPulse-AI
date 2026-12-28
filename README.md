@@ -72,3 +72,7 @@ See [model training](docs/TRAINING.md) for target policy, architecture, replay c
 ## Phase 6 — Explainable AI
 
 [TreeSHAP results and reproduction](reports/explain/README.md) connect global model importance, individual sensor contributions and degradation trends for XGBoost and Random Forest.
+
+## Phase 7 — FastAPI backend
+
+[Startup, routes and examples](docs/API.md) cover the PostgreSQL replay, MLflow inference, SHAP, drift and simulated maintenance alerts. Open [Swagger UI](http://127.0.0.1:8001/docs) while the local API is running.
