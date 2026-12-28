@@ -1,0 +1,50 @@
+[project]
+name = "factorypulse"
+version = "0.1.0"
+requires-python = ">=3.13,<3.14"
+dependencies = [
+  "pydantic-settings>=2.10,<3", "sqlalchemy>=2.0,<2.2", "psycopg[binary]>=3.2,<4",
+  "alembic>=1.15,<2", "mlflow-skinny==3.19.0", "python-dotenv>=1,<2",
+]
+
+[dependency-groups]
+dev = ["pytest>=8,<10", "ruff>=0.14,<1"]
+ml = ["numpy>=2,<2.6", "pandas>=2.2,<3", "scipy>=1.15,<2", "scikit-learn>=1.6,<2",
+      "xgboost>=3,<4", "shap>=0.50,<1", "mlflow==3.19.0"]
+monitoring = ["evidently>=0.7,<0.8"]
+api = ["fastapi>=0.115,<1", "uvicorn>=0.34,<1", "httpx>=0.28,<1"]
+server = ["mlflow==3.19.0", "psycopg[binary]>=3.2,<4"]
+cpu = ["torch>=2.10,<3"]
+cuda = ["torch>=2.10,<3"]
+
+[tool.uv]
+conflicts = [[{group = "cpu"}, {group = "cuda"}]]
+environments = ["sys_platform == 'win32' and platform_machine == 'AMD64'", "sys_platform == 'linux' and platform_machine == 'x86_64'"]
+
+[tool.uv.sources]
+torch = [
+  { index = "torch-cpu", group = "cpu" },
+  { index = "torch-cuda", group = "cuda" },
+]
+
+[[tool.uv.index]]
+name = "torch-cpu"
+url = "https://download.pytorch.org/whl/cpu"
+explicit = true
+
+[[tool.uv.index]]
+name = "torch-cuda"
+url = "https://download.pytorch.org/whl/cu130"
+explicit = true
+
+[build-system]
+requires = ["hatchling==1.28.0"]
+build-backend = "hatchling.build"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["integration: needs local infrastructure"]
+
+[tool.ruff]
+line-length = 100
+extend-exclude = [".tools", ".uv-cache", ".venv-cuda"]
