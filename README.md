@@ -60,3 +60,7 @@ After Phase 2, run the following in PowerShell. These commands use only the proc
 Training selects CUDA when available for the LSTM. Pass `--device cpu` for CPU execution. The default destination is `artifacts/fd001-v1`. Existing runs are protected. Use `--out artifacts/replay` for another independent run. The artifact tests use the default directory. Running the full Phase 2 tests separately reads the NASA archive including the test partition.
 
 See [model training](docs/TRAINING.md) for target policy, architecture, replay checks and artifact handling.
+
+## Phase 4 — Scientific evaluation
+
+[FD001 validation and official results](reports/fd001/README.md) include model comparisons, error plots, timing and reproduction instructions.
