@@ -64,3 +64,7 @@ See [model training](docs/TRAINING.md) for target policy, architecture, replay c
 ## Phase 4 — Scientific evaluation
 
 [FD001 validation and official results](reports/fd001/README.md) include model comparisons, error plots, timing and reproduction instructions.
+
+## Phase 5 — Local MLOps
+
+[Registry, inference and batch monitoring](reports/mlops/README.md) covers publication, validation gates, pinned prediction and drift reports.
