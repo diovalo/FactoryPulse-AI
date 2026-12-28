@@ -46,4 +46,17 @@ Verification checks package consistency, formatting, lint, imports, CPU tensors,
 
 ## Phase 2 — FD001
 
-See [FD001 engineering and EDA](docs/FD001.md) for official NASA ingestion, verification commands, sensor findings and the aligned array format. Generate local charts and datasets with `python -m factorypulse.fd001` using the project interpreter. Training, application endpoints and the dashboard are later work. The original requirements are in [PROJECT_BRIEF.txt](PROJECT_BRIEF.txt).
+See [FD001 engineering and EDA](docs/FD001.md) for official NASA ingestion, verification commands, sensor findings and the aligned array format. Generate local charts and datasets with `python -m factorypulse.fd001` using the project interpreter.
+
+## Phase 3 — FD001 model training
+
+After Phase 2, run the following in PowerShell. These commands use only the processed training and validation data.
+
+```powershell
+.\.venv\Scripts\python.exe -m factorypulse.training
+.\.venv\Scripts\python.exe -m pytest -q tests/test_training.py
+```
+
+Training selects CUDA when available for the LSTM. Pass `--device cpu` for CPU execution. The default destination is `artifacts/fd001-v1`. Existing runs are protected. Use `--out artifacts/replay` for another independent run. The artifact tests use the default directory. Running the full Phase 2 tests separately reads the NASA archive including the test partition.
+
+See [model training](docs/TRAINING.md) for target policy, architecture, replay checks and artifact handling.
