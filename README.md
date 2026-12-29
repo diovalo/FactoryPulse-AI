@@ -76,3 +76,7 @@ See [model training](docs/TRAINING.md) for target policy, architecture, replay c
 ## Phase 7 — FastAPI backend
 
 [Startup, routes and examples](docs/API.md) cover the PostgreSQL replay, MLflow inference, SHAP, drift and simulated maintenance alerts. Open [Swagger UI](http://127.0.0.1:8001/docs) while the local API is running.
+
+## Phase 8 — Industrial dashboard
+
+[Setup and replay controls](frontend/README.md) for all eight workspaces. Open the [local dashboard](http://127.0.0.1:5174) with Vite and FastAPI running.
