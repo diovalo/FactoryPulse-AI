@@ -3,6 +3,7 @@ x-cpu: &cpu
     context: .
     dockerfile: Dockerfile.cpu
   environment:
+    USER: factorypulse
     APP_PASSWORD: ${APP_PASSWORD:?missing application secret}
     CONTAINER_NETWORK: "true"
     DB_PORT: "5432"
