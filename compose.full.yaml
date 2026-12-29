@@ -1,0 +1,60 @@
+x-cpu: &cpu
+  build:
+    context: .
+    dockerfile: Dockerfile.cpu
+  environment:
+    APP_PASSWORD: ${APP_PASSWORD:?missing application secret}
+    CONTAINER_NETWORK: "true"
+    DB_PORT: "5432"
+    MLFLOW_ENABLE_ARTIFACTS_PROGRESS_BAR: "false"
+    MLFLOW_HTTP_REQUEST_MAX_RETRIES: "2"
+    MLFLOW_HTTP_REQUEST_TIMEOUT: "30"
+    OMP_NUM_THREADS: "2"
+    OPENBLAS_NUM_THREADS: "2"
+    MKL_NUM_THREADS: "2"
+    NUMBA_CACHE_DIR: /tmp/numba
+  cpus: 3
+  mem_limit: 4g
+  volumes:
+    - dataset:/app/data
+    - models:/app/artifacts
+    - results:/app/reports
+services:
+  mlflow:
+    environment:
+      MLFLOW_SERVER_ALLOWED_HOSTS: "mlflow:5000,localhost:*,127.0.0.1:*"
+  bootstrap:
+    <<: *cpu
+    command: ["python","-m","factorypulse.bootstrap"]
+    depends_on:
+      mlflow:
+        condition: service_healthy
+  api:
+    <<: *cpu
+    depends_on:
+      bootstrap:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${API_PORT:-8001}:8001"
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as r; r.urlopen('http://127.0.0.1:8001/ready',timeout=30)"]
+      interval: 15s
+      timeout: 35s
+      start_period: 60s
+      retries: 8
+  dashboard:
+    build: ./frontend
+    ports:
+      - "127.0.0.1:${WEB_PORT:-5174}:8080"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD","wget","-qO-","http://127.0.0.1:8080/ready"]
+      interval: 10s
+      timeout: 10s
+      retries: 5
+volumes:
+  dataset:
+  models:
+  results:

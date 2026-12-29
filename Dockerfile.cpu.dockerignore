@@ -1,0 +1,9 @@
+**
+!pyproject.toml
+!uv.lock
+!src/factorypulse/**/*.py
+!src/factorypulse/*.py
+!tests/*.py
+!migrations/**/*.py
+!migrations/*.py
+!alembic.ini

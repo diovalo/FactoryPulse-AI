@@ -9,7 +9,7 @@ from factorypulse.logging_config import JsonFormatter
 
 
 def test_local_defaults(monkeypatch):
-    for name in ("DB_PORT", "MLFLOW_PORT"):
+    for name in ("DB_PORT", "MLFLOW_PORT", "CONTAINER_NETWORK"):
         monkeypatch.delenv(name, raising=False)
     password = "a" * 64
     settings = Settings(_env_file=None, app_password=password)

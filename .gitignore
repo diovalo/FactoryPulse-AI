@@ -24,3 +24,11 @@ build/
 .vscode/
 
 /PROJECT_BRIEF.txt
+*.pfx
+*.p12
+.npmrc
+.pypirc
+**/secrets/
+*.credentials.json
+*.env
+.qa/
