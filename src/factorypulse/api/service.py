@@ -10,6 +10,7 @@ from fastapi import HTTPException
 
 from factorypulse.api.store import ART, DATA, KEYS, rows
 from factorypulse.config import Settings
+from factorypulse.contracts import SENSORS, validate_model
 from factorypulse.fd001.source import digest
 from factorypulse.registry import NAME
 
@@ -18,22 +19,6 @@ mlflow.set_tracking_uri(uri)
 mlflow.set_registry_uri(uri)
 client = mlflow.MlflowClient(tracking_uri=uri, registry_uri=uri)
 lock = RLock()
-SENSORS = [
-    "s02",
-    "s03",
-    "s04",
-    "s07",
-    "s08",
-    "s09",
-    "s11",
-    "s12",
-    "s13",
-    "s14",
-    "s15",
-    "s17",
-    "s20",
-    "s21",
-]
 
 
 def resolve(version=None):
@@ -54,7 +39,12 @@ def resolve(version=None):
 
 @lru_cache(maxsize=5)
 def model(version):
-    return mlflow.pyfunc.load_model(f"models:/{NAME}/{version}")
+    wrapper = mlflow.pyfunc.load_model(f"models:/{NAME}/{version}")
+    try:
+        validate_model(wrapper)
+    except ValueError as exc:
+        raise HTTPException(503, "Incompatible registered model schema") from exc
+    return wrapper
 
 
 def histories(ids, cycle):

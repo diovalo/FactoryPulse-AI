@@ -2,20 +2,22 @@
 
 Industrial predictive maintenance and machine learning operations platform. Phase 1 provides local infrastructure for an educational simulator. It has no aircraft maintenance or safety decision capability.
 
-## Windows quick start
+## Clean checkout
+
+Run `./scripts/stack.ps1 up` in PowerShell 7.4+ with Docker Desktop running Linux containers. This builds the complete CPU stack from the official dataset, including training, registration and explanations. Allow time for this first build. Use `./scripts/stack.ps1 check` once healthy. See [engineering checks and reproducibility](docs/QUALITY.md) for Linux, ports and prerequisites.
+
+## Windows native development
 
 Use PowerShell 7.4+, the Windows launcher with native CPython 3.13 x64 and Docker Desktop running Linux containers. Run from the repository root in a clean shell without overrides for Compose or uv. Keep ports 5433 and 5001 free.
 
 ```powershell
 ./scripts/setup.ps1 -Device cpu
-./scripts/verify.ps1
 ```
 
 For this RTX 3050 system, use these commands instead.
 
 ```powershell
 ./scripts/setup.ps1 -Device cuda
-./scripts/verify.ps1 -RequireCuda
 ```
 
 Setup installs uv into .tools, syncs .venv from uv.lock and starts the factorypulse Compose project. Changing device replaces the torch build in .venv. Use .venv/Scripts/python.exe directly or select it in VS Code. Bare python may resolve to MSYS2. The CUDA profile uses cu130 and can also execute CPU operations.
@@ -40,7 +42,7 @@ docker compose -p factorypulse up -d --wait
 ./.venv/Scripts/python.exe -m pytest -m "not integration"
 ```
 
-Stop preserves volumes. Avoid volume removal and global Docker cleanup. The Python lock covers Windows AMD64 and Linux x86-64. Docker base tags track patch releases. Rebuild and verify after updates.
+Stop preserves volumes. Avoid volume removal and global Docker cleanup. The Python lock covers Windows AMD64 and Linux x86-64. Docker bases are pinned by digest. Run `./scripts/verify.ps1` after the native training, registry, explanation and database setup steps.
 
 Verification checks package consistency, formatting, lint, imports, CPU tensors, available CUDA, settings, JSON logging, transactional database access, role isolation and MLflow artifact round trips. Each integration run retains a small probe in the factorypulse-infrastructure experiment. These runs contain no model metrics. Run integration tests only after both health checks pass.
 

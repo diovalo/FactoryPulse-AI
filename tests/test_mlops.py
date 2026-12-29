@@ -10,10 +10,19 @@ from factorypulse.serving import prepare
 
 
 def test_gate():
-    table = pd.read_csv(r.REPORT / "comparison.csv", index_col="model")
-    assert r.policy(table)[1] == "xgboost"
-    table.loc["xgboost", "verified"] = False
-    assert r.policy(table)[1] == "lstm"
+    table = pd.DataFrame(
+        {
+            "rmse": [10, 7, 8],
+            "mae": [8, 6, 6],
+            "nasa": [20, 9, 10],
+            "r2": [0, 0.7, 0.6],
+            "verified": [True, True, True],
+        },
+        index=["naive", "first", "second"],
+    )
+    assert r.policy(table)[1] == "first"
+    table.loc["first", "verified"] = False
+    assert r.policy(table)[1] == "second"
     table["r2"] = -1
     with pytest.raises(ValueError):
         r.policy(table)

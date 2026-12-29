@@ -1,0 +1,64 @@
+name: FactoryPulse quality
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quality-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  quality:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 55
+    env:
+      COMPOSE_FILE: compose.yaml:compose.full.yaml
+      COMPOSE_PROJECT_NAME: factorypulse-ci
+      COMPOSE_PARALLEL_LIMIT: "1"
+      E2E_URL: http://127.0.0.1:5174
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: "3.13"
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: "22.14.0"
+      - name: Check tracked files and Python locks
+        run: |
+          python scripts/test_quality.py
+          python scripts/quality.py
+          python -m pip install uv==0.14.0
+          uv lock --check
+          uvx ruff@0.17.8 check src scripts tests migrations
+          uvx ruff@0.17.8 format --check src scripts tests migrations
+      - name: Frontend static checks, units and production build
+        working-directory: frontend
+        run: |
+          npm ci --no-fund --no-audit
+          npm run lint
+          npm test
+          npm run build
+      - name: Build and start isolated CPU stack
+        run: |
+          python scripts/init_env.py
+          docker compose config --quiet
+          docker compose up --build -d --wait --wait-timeout 2400
+          curl --fail --silent "$E2E_URL/ready"
+      - name: Rebuild data and verify every test
+        run: |
+          docker compose exec -T api uv pip check --python .venv/bin/python
+          docker compose exec -T api python -m factorypulse.fd001 --verify
+          docker compose exec -T -e FACTORYPULSE_REQUIRE_ALL=1 api python -m pytest -q -p no:cacheprovider
+      - name: Verify the running dashboard
+        working-directory: frontend
+        run: npm run e2e
+      - name: Show service state on failure
+        if: failure()
+        run: docker compose ps --all
+      - name: Stop disposable CI stack
+        if: always()
+        run: docker compose down --volumes

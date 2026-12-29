@@ -52,7 +52,7 @@ class TestReplay:
         assert len(get("/models/metrics")) == 5
         assert len(get("/models/versions")["versions"]) == 5
         assert len(get("/models/metrics?version=4")[0]["metrics"]["scores"]) == 4
-        assert len(get("/explanations/global")["importance"]["features"]) == 70
+        assert len(get("/explanations/global?version=4")["importance"]["features"]) == 70
         assert len(get("/monitoring/drift")) == 2
 
     def test_missing(self):

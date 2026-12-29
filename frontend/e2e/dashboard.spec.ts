@@ -73,7 +73,15 @@ test("live fleet, replay, all workspaces and local notes", async ({
   await snap("explanation");
   await show("MLOps Monitoring");
   await p.getByLabel("Drift scenario").selectOption("simulated_sensor_bias");
-  await expect(p.getByText(/Prediction distance 0.580/)).toBeVisible();
+  const reports = await (await request.get("/api/v1/monitoring/drift")).json();
+  const simulated = reports.find(
+    (r: { scenario: string }) => r.scenario === "simulated_sensor_bias",
+  );
+  await expect(
+    p.getByText(
+      "Prediction distance " + simulated.distances.prediction.toFixed(3),
+    ),
+  ).toBeVisible();
   await show("Maintenance Planning");
   await p.getByLabel("Review note").fill("Review S11");
   await p.getByText("Save note").click();
