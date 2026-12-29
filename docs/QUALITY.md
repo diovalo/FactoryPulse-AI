@@ -32,6 +32,16 @@ Both launchers preserve existing .env files. Keep generated credentials with the
 
 ## Startup and recovery
 
+Use the full stack for a private workstation demo. The API and MLflow have no login layer. Avoid public ingress. Keep a second shell open in the repository root for these checks. On Linux use the same exported Compose variables and omit the explicit project and file arguments.
+
+```powershell
+docker compose -p factorypulse-full -f compose.yaml -f compose.full.yaml logs --tail 20 bootstrap
+Invoke-RestMethod http://127.0.0.1:8001/ready
+Invoke-RestMethod http://127.0.0.1:5174/ready
+```
+
+Both readiness routes should report the same champion and healthy PostgreSQL and MLflow dependencies. Substitute your actual published ports. If the backend is ready but the dashboard route fails, inspect the dashboard container and its nginx upstream. If bootstrap fails, check the first failed module, available disk and network access. Preserve the archive checksum check on retries.
+
 PostgreSQL and MLflow must pass health checks first. The bootstrap job applies migrations, checks the official FD001 data, trains the five models on CPU, evaluates, registers, monitors, generates explanations and seeds the API. A successful bootstrap exits with code zero. API readiness then gates the nginx dashboard. Use Compose logs for bootstrap to diagnose failures. Retry startup after resolving network errors. The model directory and completion marker allow reuse on subsequent starts. Keep database, MLflow, dataset, model and report volumes together. Use fresh volumes for changes to model inputs or training code. Host reports describe the original run. New reports remain in the project volume. Numeric results may vary by platform.
 
 ## Verification

@@ -16,6 +16,15 @@ The LSTM minimizes MSE on targets divided by 125. It uses Adam at 0.002, gradien
 
 ## Replay and use
 
+After [data verification](FD001.md), run these commands from the repository root in the native Windows environment.
+
+```powershell
+.\.venv\Scripts\python.exe -m factorypulse.training --device cpu
+.\.venv\Scripts\python.exe -m pytest -q tests/test_training.py
+```
+
+Omit the device argument to select CUDA automatically when available. The trainer protects existing runs. Use `--out artifacts/replay` for an independent run. The tests and [evaluation](../reports/fd001/README.md) use the default directory.
+
 Both fits produced exactly equal validation predictions for all candidates in the local environment. A fresh Python process checked hashes and reproduced the saved predictions from disk. Exact results across hardware, library versions or CPU versus CUDA are not guaranteed. The saved files are the first fit. Replay uses temporary storage.
 
 The ignored local directory `artifacts/fd001-v1` contains the models, scaler with feature order, validation predictions in cycles, and a manifest recording hashes, package versions, settings, durations and LSTM loss history. Predictions are unbounded, with no clipping after inference. Validation rows overlap and must not be interpreted as independent engines. Benchmark scoring and model selection remain separate work.
