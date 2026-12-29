@@ -92,11 +92,13 @@ export function Bars({
   label,
   signed = false,
   decimals = 2,
+  threshold,
 }: {
   data: Record<string, number>;
   label: string;
   signed?: boolean;
   decimals?: number;
+  threshold?: number;
 }) {
   const entries = Object.entries(data)
     .sort((a, b) => Math.abs(b[1]) - Math.abs(a[1]))
@@ -105,7 +107,7 @@ export function Bars({
   return (
     <Chart
       label={label}
-      height={Math.max(230, entries.length * 29 + 50)}
+      height={Math.max(230, entries.length * 25 + 46)}
       option={{
         grid: { left: 110, right: 60, top: 8, bottom: 26 },
         yAxis: x(entries.map(([n]) => n)),
@@ -114,12 +116,17 @@ export function Bars({
           {
             name: label,
             type: "bar",
-            barMaxWidth: 15,
+            barMaxWidth: 12,
             data: entries.map(([, n]) => ({
               value: n,
               itemStyle: {
-                color: signed && n < 0 ? "#ff8b70" : teal,
-                borderRadius: 3,
+                color:
+                  threshold !== undefined && n >= threshold
+                    ? "#f8b650"
+                    : signed && n < 0
+                      ? "#ff8b70"
+                      : teal,
+                borderRadius: 0,
               },
               label: {
                 show: true,

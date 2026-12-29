@@ -1,14 +1,7 @@
 import { useState } from "react";
-import {
-  ArrowRight,
-  Fan,
-  Timer,
-  TriangleAlert,
-  OctagonAlert,
-  ChevronRight,
-} from "lucide-react";
+import { ArrowRight, Fan, ChevronRight } from "lucide-react";
 import { Panel, Table, Badge, Asset, State } from "./ui";
-import { Chart, x, y, teal } from "./charts";
+import { Chart, x, y } from "./charts";
 import { color, fmt, id, sensor, useApi, type Ctx, type History } from "./data";
 export function Fleet({ ctx }: { ctx: Ctx }) {
   const { fleet } = ctx;
@@ -17,50 +10,36 @@ export function Fleet({ ctx }: { ctx: Ctx }) {
   const data = sort === "rul" ? [...sorted].reverse() : fleet;
   const count = (s: string) => fleet.filter((r) => r.status === s).length;
   const alerts = sorted.filter((r) => r.status !== "normal");
-  const stats = [
-    {
-      title: "Total engines",
-      value: fleet.length,
-      info: count("normal") + " normal",
-      icon: Fan,
-      c: "#83afff",
-    },
-    {
-      title: "Average RUL",
-      value: fmt(fleet.reduce((s, r) => s + r.prediction, 0) / fleet.length),
-      info: "Remaining cycles",
-      icon: Timer,
-      c: teal,
-    },
-    {
-      title: "Warning",
-      value: count("warning"),
-      info: "> 15 to 40 cycles",
-      icon: TriangleAlert,
-      c: color.warning,
-    },
-    {
-      title: "Critical",
-      value: count("critical"),
-      info: "≤ 15 cycles",
-      icon: OctagonAlert,
-      c: color.critical,
-    },
-  ];
+  const normal = count("normal");
   return (
     <>
-      <div className="stats">
-        {stats.map((s) => (
-          <section className="stat" key={s.title}>
-            <span>{s.title}</span>
-            <div style={{ color: s.c, background: s.c + "16" }}>
-              <s.icon />
-            </div>
-            <b>{s.value}</b>
-            <small>{s.info}</small>
-          </section>
-        ))}
-      </div>
+      <section className="summary" aria-label="Fleet condition">
+        <div>
+          <b>{fleet.length}</b> Total engines
+        </div>
+        <div>
+          <b>
+            {fmt(fleet.reduce((s, r) => s + r.prediction, 0) / fleet.length)}
+          </b>{" "}
+          Average RUL in cycles
+        </div>
+        <div className="distribution">
+          <div className="strip" aria-hidden="true">
+            {["normal", "warning", "critical"].map((status) => (
+              <i
+                key={status}
+                className={status}
+                style={{ flex: count(status) }}
+              />
+            ))}
+          </div>
+          <div className="counts">
+            <span className="normal">{normal} normal</span>
+            <span className="warning">{count("warning")} warning</span>
+            <span className="critical">{count("critical")} critical</span>
+          </div>
+        </div>
+      </section>
       <div className="overview">
         <Panel
           title="Remaining useful life"
@@ -79,7 +58,7 @@ export function Fleet({ ctx }: { ctx: Ctx }) {
           <Chart
             label="Remaining useful life by engine"
             click={(i) => ctx.open(data[i].engine)}
-            height={222}
+            height={190}
             option={{
               xAxis: x(data.map((r) => String(r.engine).padStart(3, "0"))),
               yAxis: y,
@@ -94,7 +73,7 @@ export function Fleet({ ctx }: { ctx: Ctx }) {
                     value: r.prediction,
                     itemStyle: {
                       color: color[r.status],
-                      borderRadius: [3, 3, 0, 0],
+                      borderRadius: 0,
                     },
                   })),
                 },
@@ -105,7 +84,11 @@ export function Fleet({ ctx }: { ctx: Ctx }) {
             {(["normal", "warning", "critical"] as const).map((s) => (
               <span key={s}>
                 <i style={{ background: color[s] }} />
-                {s}
+                {s === "critical"
+                  ? "Critical ≤15"
+                  : s === "warning"
+                    ? "Warning >15–40"
+                    : "Normal >40"}
               </span>
             ))}
             <small>Engine ID</small>
@@ -177,91 +160,183 @@ export function Sensors({
         <Badge status={a.status} />
         <span>
           Cycle {a.cycle}
-          {a.cycle < ctx.cycle ? " · Replay ended" : ""}
+          {a.cycle < ctx.cycle ? " (replay ended)" : ""}
         </span>
         <strong>{fmt(a.prediction)} cycles remaining</strong>
         <a href="#explain">
           Explain estimate <ArrowRight />
         </a>
       </div>
-      <Panel
-        title={explore ? "Compare sensor signals" : "Sensor history"}
-        sub={
-          explore
-            ? "Select up to two channels below. Each has its own vertical scale."
-            : "Select a channel below to inspect its raw readings."
-        }
-        extra={
-          <select
-            value={span}
-            onChange={(e) => change(+e.target.value)}
-            aria-label="Time window"
-          >
-            {[30, 60, 120, 0].map((n) => (
-              <option key={n} value={n}>
-                {n ? "Last " + n + " cycles" : "All observed cycles"}
-              </option>
-            ))}
-          </select>
-        }
-      >
-        <Chart
-          label="Sensor history"
-          height={310}
-          option={{
-            grid: { top: 48, left: 76, right: 80, bottom: 63 },
-            legend: { top: 2, textStyle: { color: "#c0d0e0" } },
-            dataZoom: [
-              { type: "inside" },
-              {
-                type: "slider",
-                height: 16,
-                bottom: 9,
-                borderColor: "#394656",
-                textStyle: { color: "#9aadc1" },
-              },
-            ],
-            xAxis: x(rows.map((h) => String(h.cycle))),
-            yAxis: selected.map(() => ({ ...y, scale: true })),
-            series: selected.map((k, i) => ({
-              name: k.toUpperCase(),
-              type: "line",
-              symbol: "none",
-              yAxisIndex: i,
-              data: rows.map((r) => r.readings[k]),
-              areaStyle: i ? undefined : { opacity: 0.08 },
-            })),
-          }}
-        />
-      </Panel>
-      <Panel
-        title="Sensor channels"
-        sub={"Observed values at cycle " + a.cycle}
-      >
-        <div className="channels">
-          {Array.from({ length: 21 }, (_, i) => sensor(i + 1)).map((k) => (
-            <button
-              key={k}
-              aria-pressed={selected.includes(k)}
-              onClick={() => toggle(k)}
+      <div className="signal-layout">
+        {!explore && (
+          <section className="instrument">
+            <h2>{id(a.engine)}</h2>
+            <svg
+              className={a.status}
+              viewBox="0 0 180 180"
+              role="img"
+              aria-label={
+                "Observed " +
+                a.cycle +
+                " cycles, estimated remaining " +
+                fmt(a.prediction) +
+                " cycles"
+              }
             >
-              {k.toUpperCase()}
-              <strong>{last.readings[k]}</strong>
-            </button>
-          ))}
-        </div>
-      </Panel>
+              <circle
+                cx="90"
+                cy="90"
+                r="78"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="10"
+              />
+              <circle
+                cx="90"
+                cy="90"
+                r="78"
+                fill="none"
+                stroke="var(--c)"
+                strokeWidth="10"
+                pathLength="100"
+                strokeDasharray={
+                  (100 * Math.max(0, a.prediction)) /
+                    (a.cycle + Math.max(0, a.prediction)) +
+                  " 100"
+                }
+                transform="rotate(-90 90 90)"
+              />
+              <text
+                x="90"
+                y="87"
+                textAnchor="middle"
+                fill="var(--paper)"
+                fontSize="30"
+              >
+                {fmt(a.prediction)}
+              </text>
+              <text x="90" y="110" textAnchor="middle" fontSize="13">
+                cycles left
+              </text>
+            </svg>
+            <p>{a.cycle} observed cycles</p>
+            <div className="readout">
+              <span>
+                {selected[0].toUpperCase()} at cycle {a.cycle}
+              </span>
+              <b>{last.readings[selected[0]]}</b>
+            </div>
+          </section>
+        )}
+        <Panel
+          title={explore ? "Compare sensor signals" : "Sensor history"}
+          sub={
+            explore
+              ? "Select up to two channels. Each has its own vertical scale."
+              : "Select a channel below to inspect its raw readings."
+          }
+          extra={
+            <select
+              value={span}
+              onChange={(e) => change(+e.target.value)}
+              aria-label="Time window"
+            >
+              {[30, 60, 120, 0].map((n) => (
+                <option key={n} value={n}>
+                  {n ? "Last " + n + " cycles" : "All observed cycles"}
+                </option>
+              ))}
+            </select>
+          }
+        >
+          <Chart
+            label="Sensor history"
+            height={explore ? 354 : 236}
+            option={{
+              grid: { top: 48, left: 76, right: 80, bottom: 63 },
+              legend: { top: 2, textStyle: { color: "#c0d0e0" } },
+              dataZoom: [
+                { type: "inside" },
+                {
+                  type: "slider",
+                  height: 16,
+                  bottom: 9,
+                  borderColor: "#394656",
+                  textStyle: { color: "#9aadc1" },
+                },
+              ],
+              xAxis: x(rows.map((h) => String(h.cycle))),
+              yAxis: selected.map(() => ({ ...y, scale: true })),
+              series: selected.map((k, i) => ({
+                name: k.toUpperCase(),
+                type: "line",
+                symbol: "none",
+                yAxisIndex: i,
+                data: rows.map((r) => r.readings[k]),
+                areaStyle: i ? undefined : { opacity: 0.08 },
+              })),
+            }}
+          />
+        </Panel>
+        <Panel
+          title="Sensor channels"
+          sub={"Observed values at cycle " + a.cycle}
+        >
+          <div className="channels">
+            {Array.from({ length: 21 }, (_, i) => sensor(i + 1)).map((k) => (
+              <button
+                key={k}
+                aria-pressed={selected.includes(k)}
+                onClick={() => toggle(k)}
+              >
+                {k.toUpperCase()}
+                {explore && <Trace values={rows.map((r) => r.readings[k])} />}
+                <strong>{last.readings[k]}</strong>
+              </button>
+            ))}
+          </div>
+        </Panel>
+      </div>
       {!explore && (
         <Panel title="Operating settings">
           <div className="headline">
             {[1, 2, 3].map((n) => (
               <span key={n}>
-                Setting {n} · {last.readings["setting" + n]}
+                Setting {n} / {last.readings["setting" + n]}
               </span>
             ))}
           </div>
         </Panel>
       )}
     </>
+  );
+}
+
+function Trace({ values }: { values: number[] }) {
+  const low = Math.min(...values),
+    range = Math.max(...values) - low;
+  const points = values
+    .map((v, i) =>
+      [
+        (100 * i) / Math.max(1, values.length - 1),
+        range ? 22 - (20 * (v - low)) / range : 12,
+      ].join(","),
+    )
+    .join(" ");
+  return (
+    <svg
+      className="trace"
+      viewBox="0 0 100 24"
+      preserveAspectRatio="none"
+      aria-hidden="true"
+    >
+      <polyline
+        points={points}
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.25"
+        vectorEffect="non-scaling-stroke"
+      />
+    </svg>
   );
 }

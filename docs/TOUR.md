@@ -18,9 +18,9 @@ Inspect the selected engine's sensor history and settings. The estimate belongs 
 
 ## 3 · Advance the history
 
-Select S11 in Sensor Explorer. Set the speed to 4×, press Play and pause at 168. Use the step controls to correct an overshoot. Replay changes the available history.
+Leave S11 selected and add S04 in Sensor Explorer. Each trace uses its own vertical scale. Set the speed to 4×, press Play and pause at 168. Use the step controls to correct an overshoot. The small channel plots follow the same time window and replay cutoff.
 
-[![Sensor Explorer with the trailing S11 trace](media/sensors.png)](media/sensors.png)
+[![Sensor Explorer comparing S11 and S04 alongside 21 channel histories](media/sensors.png)](media/sensors.png)
 
 ## 4 · Pin the prediction
 
@@ -51,5 +51,13 @@ Inspect validation replay first. Then select the simulated sensor bias scenario.
 The planning view marks engines whose histories have ended. Review notes live in this browser. They do not create external work orders.
 
 [![Simulated review queue and browser-local notes](media/planning.png)](media/planning.png)
+
+## Fleet layout comparison
+
+| Earlier layout | Current layout |
+| --- | --- |
+| [![Earlier fleet with four separate summary cards](media/fleet-before.png)](media/fleet-before.png) | [![Current fleet with a shared condition strip and visible table rows](media/fleet.png)](media/fleet.png) |
+
+Both views show the same replay cycle. The compact layout brings the first engine row into view on a 1280 × 800 display. At phone widths the table reorganizes into labeled rows. [Browser regression tests](../frontend/e2e/workstation.spec.ts) check the desktop view, replay cutoff and mobile model ranking.
 
 [Return to the project](../README.md)

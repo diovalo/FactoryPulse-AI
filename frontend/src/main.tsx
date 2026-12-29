@@ -40,6 +40,7 @@ import {
   Maintenance,
 } from "./Analysis";
 import "@fontsource-variable/inter";
+import "@fontsource/ibm-plex-mono/500.css";
 import "./style.css";
 
 const pages = [
@@ -205,7 +206,7 @@ function App() {
               Champion model
               <strong>
                 {model
-                  ? names[model.model] + " · v" + model.version
+                  ? names[model.model] + " v" + model.version
                   : "Unavailable"}
               </strong>
             </span>
@@ -217,7 +218,7 @@ function App() {
             title="API documentation"
           >
             <BookOpen />
-            <span>API documentation ↗</span>
+            <span>API documentation</span>
           </a>
         </div>
       </aside>
@@ -238,7 +239,7 @@ function App() {
             <Menu />
           </button>
           <span className="crumb">
-            Workspace <ChevronRight />
+            FD001 <ChevronRight />
           </span>
           <strong>{pages[page][1]}</strong>
           <div
@@ -263,7 +264,7 @@ function App() {
             {!!alerts && <i />}
           </a>
         </header>
-        <main>
+        <main data-view={pages[page][0]}>
           <div className="title">
             <div>
               <h1>{pages[page][1]}</h1>
@@ -284,7 +285,7 @@ function App() {
             </div>
             <span className="dataset">
               <Database />
-              NASA C-MAPSS <b>FD001</b>
+              NASA C-MAPSS <b>Dataset FD001</b>
             </span>
           </div>
           {replay && range.data && (
@@ -336,9 +337,9 @@ function App() {
                 value={cycle}
                 style={{
                   background:
-                    "linear-gradient(to right,#2dd4bf " +
+                    "linear-gradient(to right,var(--accent) " +
                     ((cycle - 30) / (end - 30)) * 100 +
-                    "%,#314152 0)",
+                    "%,var(--rail) 0)",
                 }}
                 onChange={(e) => jump(+e.target.value)}
               />
@@ -384,7 +385,7 @@ function App() {
             </div>
           )}
           <footer>
-            FD001 · Educational simulation only. Not for aircraft maintenance
+            FD001 / Educational simulation only. Not for aircraft maintenance
             decisions.
           </footer>
         </main>

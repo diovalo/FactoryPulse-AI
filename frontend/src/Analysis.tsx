@@ -32,6 +32,9 @@ export function Performance() {
     ...m.metrics.timing,
     t: m.metrics.timing,
   }));
+  const best = entries.reduce((a, b) =>
+    (metric === "r2" ? b[metric] > a[metric] : b[metric] < a[metric]) ? b : a,
+  );
   return (
     <>
       <Panel
@@ -79,8 +82,12 @@ export function Performance() {
           decimals={3}
         />
         <p className="note">
-          {entries[0]?.n} observations ·{" "}
-          {metric === "r2" ? "Higher is better" : "Lower is better"} · NASA
+          <strong>
+            {best.name} leads on {metric === "r2" ? "R²" : metric.toUpperCase()}
+            .{" "}
+          </strong>
+          {entries[0]?.n} observations.{" "}
+          {metric === "r2" ? "Higher is better" : "Lower is better"} / NASA
           penalizes late warnings more heavily.
         </p>
       </Panel>
@@ -104,11 +111,30 @@ export function Performance() {
             </thead>
             <tbody>
               {entries.map((r) => (
-                <tr key={r.name}>
-                  <td>{r.name}</td>
+                <tr key={r.name} className={r === best ? "leader" : undefined}>
+                  <td data-label="Model">{r.name}</td>
                   {[r.rmse, r.mae, r.r2, r.nasa, r.t.fit_s, r.t.p95_ms].map(
                     (v, i) => (
-                      <td key={i}>{fmt(v, 3)}</td>
+                      <td
+                        data-label={
+                          [
+                            "RMSE",
+                            "MAE",
+                            "R²",
+                            "NASA",
+                            "Fit (s)",
+                            "CPU p95 (ms)",
+                          ][i]
+                        }
+                        key={i}
+                        className={
+                          ["rmse", "mae", "r2", "nasa"][i] === metric
+                            ? "measure"
+                            : undefined
+                        }
+                      >
+                        {fmt(v, 3)}
+                      </td>
                     ),
                   )}
                 </tr>
@@ -171,12 +197,12 @@ export function Explain({ ctx }: { ctx: Ctx }) {
         <div className="pair">
           <Panel
             title="Global importance"
-            sub="Mean absolute SHAP · validation cycles"
+            sub="Mean absolute SHAP across validation cycles"
           >
             <Bars label="Mean |SHAP|" data={g.data.importance[mode]} />
           </Panel>
           <Panel
-            title={id(a.engine) + " · Cycle " + local.cycle}
+            title={id(a.engine) + " / Cycle " + local.cycle}
             sub={
               "Baseline " +
               fmt(local.explanation.base) +
@@ -223,7 +249,7 @@ export function Monitoring({ ctx }: { ctx: Ctx }) {
           <option value="simulated_sensor_bias">Simulated sensor bias</option>
         </select>
         <strong>
-          v{d.version} · {d.labeled} labeled windows
+          v{d.version} / {d.labeled} labeled windows
         </strong>
         <span>RMSE {fmt(d.observed_rmse, 2)}</span>
         <span>Prediction distance {fmt(d.distances.prediction, 3)}</span>
@@ -232,11 +258,14 @@ export function Monitoring({ ctx }: { ctx: Ctx }) {
       <div className="pair">
         <Panel
           title="Sensor drift"
-          sub={"Threshold 0.20 · flagged " + d.flagged_sensors.join(", ")}
+          sub={
+            "Threshold 0.20, flagged sensors " + d.flagged_sensors.join(", ")
+          }
         >
           <Bars
             label="Normalized Wasserstein distance"
             decimals={3}
+            threshold={0.2}
             data={Object.fromEntries(
               Object.entries(d.distances).filter(([k]) => k !== "prediction"),
             )}
@@ -262,7 +291,7 @@ export function Monitoring({ ctx }: { ctx: Ctx }) {
             target="_blank"
             rel="noreferrer"
           >
-            Open MLflow ↗
+            Open MLflow
           </a>
         </Panel>
       </div>
@@ -325,12 +354,32 @@ export function Predictions({ ctx }: { ctx: Ctx }) {
         {q.error || !q.data || q.isPlaceholderData ? (
           <State error={q.error} />
         ) : (
-          <div className="headline">
-            <strong>{fmt(q.data.prediction, 2)} cycles remaining</strong>
+          <div className="forecast">
+            <div>
+              <strong>{fmt(q.data.prediction, 2)}</strong> cycles remaining
+            </div>
+            <div className="scale" aria-label="Estimate on a 125 cycle scale">
+              <i
+                style={{
+                  width:
+                    Math.max(
+                      0,
+                      Math.min(100, (q.data.prediction / 125) * 100),
+                    ) + "%",
+                }}
+              />
+            </div>
+            <div className="ticks">
+              <span>0</span>
+              <span>125 cycles</span>
+            </div>
             <span>
               {id(a.engine)} at cycle {q.data.cycle}
             </span>
             <span>Champion estimate {fmt(a.prediction, 2)}</span>
+            <span>
+              Difference {fmt(q.data.prediction - a.prediction, 2)} cycles
+            </span>
           </div>
         )}
       </Panel>
@@ -349,7 +398,7 @@ export function Predictions({ ctx }: { ctx: Ctx }) {
               })
             }
           >
-            {batch.isPending ? "Running…" : "Run batch · " + active.length}
+            {batch.isPending ? "Running…" : "Run batch / " + active.length}
           </button>
         }
       >
@@ -358,7 +407,7 @@ export function Predictions({ ctx }: { ctx: Ctx }) {
         ) : batch.data ? (
           <>
             <p className="note">
-              Completed at cycle {batch.data[0]?.cycle} · v
+              Completed at cycle {batch.data[0]?.cycle} / v
               {batch.data[0]?.version}
             </p>
             <div className="channels">
@@ -371,9 +420,16 @@ export function Predictions({ ctx }: { ctx: Ctx }) {
             </div>
           </>
         ) : (
-          <p className="note">
-            Run the selected model to compare estimates across active engines.
-          </p>
+          <div className="note">
+            <p>
+              Run the selected model to compare estimates across active engines.
+            </p>
+            <div className="roster">
+              {active.map((r) => (
+                <span key={r.engine}>{id(r.engine)}</span>
+              ))}
+            </div>
+          </div>
         )}
       </Panel>
     </>
@@ -451,7 +507,7 @@ export function Maintenance({ ctx }: { ctx: Ctx }) {
         {error && <p>Browser storage unavailable.</p>}
         {Object.entries(plans).map(([k, v]) => (
           <div key={k} className="line">
-            <strong>{k}</strong>
+            <strong>{k.replaceAll(" · ", " / ")}</strong>
             <span>{v}</span>
             <button onClick={() => save(k, "")}>Remove</button>
           </div>
@@ -463,7 +519,7 @@ export function Maintenance({ ctx }: { ctx: Ctx }) {
         <State error={q.error} />
       )}
       <p>
-        Critical ≤ 15 cycles · Warning above 15 through 40 cycles. Illustrative
+        Critical ≤ 15 cycles / Warning above 15 through 40 cycles. Illustrative
         planning thresholds only.
       </p>
     </>

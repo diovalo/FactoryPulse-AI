@@ -49,10 +49,7 @@ export function State({
   );
 }
 export const Badge = ({ status }: { status: string }) => (
-  <span className={"badge " + status}>
-    <i />
-    {status}
-  </span>
+  <span className={"badge " + status}>{status}</span>
 );
 export function Asset({ ctx }: { ctx: Ctx }) {
   return (
@@ -174,20 +171,20 @@ export function Table({
                 className="jump"
                 onClick={() => ctx.open(r.engine)}
               >
-                <td>
+                <td data-label="Engine ID">
                   <button className="textbtn">
                     <Fan />
                     {id(r.engine)}
                   </button>
                 </td>
-                <td>
+                <td data-label="Status">
                   <Badge status={r.status} />
                 </td>
-                <td>
+                <td data-label="Cycle">
                   {r.cycle}
-                  {r.cycle < ctx.cycle ? " · Ended" : ""}
+                  {r.cycle < ctx.cycle ? " (ended)" : ""}
                 </td>
-                <td>
+                <td data-label="Predicted RUL">
                   <div className="rul">
                     <strong>{fmt(r.prediction)}</strong> cycles{" "}
                     <div className={"track " + r.status}>
@@ -203,8 +200,8 @@ export function Table({
                     </div>
                   </div>
                 </td>
-                <td>v{r.version}</td>
-                <td>
+                <td data-label="Model">v{r.version}</td>
+                <td data-label="">
                   <ChevronRight />
                 </td>
               </tr>
