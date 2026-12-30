@@ -22,6 +22,10 @@ XGBoost achieved **14.36 cycles RMSE** on the official test. Its advantage over 
 | XGBoost | 24.484 | 14.356 | 10.590 | 0.881 | 337.15 |
 | PyTorch LSTM | 24.869 | 16.147 | 12.627 | 0.849 | 467.59 |
 
+All models use fixed settings. No hyperparameter tuning was done.
+
+The table preserves the original seed 42 results. Across [five independent LSTM fits](reports/lstm-seeds/README.md), official test RMSE averaged **15.592 cycles** (sample SD 0.417, range 15.111–16.147). Validation RMSE averaged **25.027 cycles** (sample SD 0.211, range 24.786–25.312). The engine split stayed fixed.
+
 [Recorded scores](reports/fd001/scores.csv) use uncapped truth. Training capped RUL at 125 cycles. Validation covers 3,272 overlapping windows on 20 engines. The official test scores one endpoint per engine on 100 separate engines. RMSE and MAE are in cycles. Lower NASA cost is better and overestimating life costs more. See the [full comparison, error plots and intervals](reports/fd001/README.md).
 
 ## Design decisions

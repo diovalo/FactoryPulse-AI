@@ -1,5 +1,7 @@
 # FD001 candidate training
 
+The [five-seed LSTM study](../reports/lstm-seeds/README.md) repeats the original architecture and training schedule with different initial weights and minibatch orders. It runs separately from the benchmark and registry.
+
 The run uses seed 42 and 14,459 aligned endpoints from 80 development engines. Each model targets min(remaining cycles, 125). All windows have equal weight, so longer trajectories contribute more. No model receives engine ID, cycle, trajectory length or target fields as features. Validation uses 3,272 windows from the other 20 engines. No validation labels drive fitting, stopping or parameter choice. The official files are excluded from the input list.
 
 Training checks Phase 2 output hashes, reconstructs the scaler from training cycles, verifies both matrices against causal features, reconstructs targets and checks engine disjointness. A changed input fails before fitting. The local Phase 2 manifest is the trusted reference.

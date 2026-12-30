@@ -89,8 +89,8 @@ class LSTM(nn.Module):
         return self.head(self.encoder(x)[0][:, -1]).squeeze(1)
 
 
-def recurrent(train, device):
-    torch.manual_seed(f.SEED)
+def recurrent(train, device, *, seed=f.SEED):
+    torch.manual_seed(seed)
     torch.use_deterministic_algorithms(True)
     torch.backends.cudnn.benchmark = False
     model = LSTM(PARAMS).to(device)
