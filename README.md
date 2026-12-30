@@ -24,7 +24,11 @@ XGBoost achieved **14.36 cycles RMSE** on the official test. Its advantage over 
 
 [Recorded scores](reports/fd001/scores.csv) use uncapped truth. Training capped RUL at 125 cycles. Validation covers 3,272 overlapping windows on 20 engines. The official test scores one endpoint per engine on 100 separate engines. RMSE and MAE are in cycles. Lower NASA cost is better and overestimating life costs more. See the [full comparison, error plots and intervals](reports/fd001/README.md).
 
-The [registry policy](reports/mlops/README.md) selected XGBoost on validation RMSE. The LSTM achieved the lowest validation MAE. The choice of metric matters when a late warning has a different cost from an early one.
+## Design decisions
+
+- **Hold out entire engines.** Two consecutive 30-cycle windows share 29 readings. Keeping each engine in one partition tests whether the model generalizes to a different engine.
+- **Cap training labels at 125 cycles.** Early sensor readings give little indication of how far away failure is. The cap treats long horizons alike during training. Scoring against uncapped lifetimes makes the cost of that choice visible.
+- **Select on validation RMSE.** The [registry policy](reports/mlops/README.md) gives extra weight to large errors through RMSE. XGBoost ranked first on that measure. The LSTM had the lowest validation MAE, and the official test leaves the ordering of XGBoost and Random Forest uncertain.
 
 ## Architecture
 
@@ -64,6 +68,6 @@ Use an x86-64 machine with Linux containers, Docker Compose and BuildKit. In Pow
 
 The first run downloads the official archive, trains on CPU, registers models, builds explanations and seeds PostgreSQL. Allow time for the container builds and Random Forest explanations. Open the [dashboard](http://127.0.0.1:5174), [Swagger UI](http://127.0.0.1:8001/docs) or [MLflow](http://127.0.0.1:5001). Run `./scripts/stack.ps1 stop` to preserve the volumes. Keep the generated `.env` private and services on loopback.
 
-[Linux deployment and clean-clone verification](docs/QUALITY.md) · [Native Windows and CUDA](docs/NATIVE.md) · [CI workflow](.github/workflows/quality.yml) · [Interview guide](docs/INTERVIEW.md)
+[Linux deployment and clean-clone verification](docs/QUALITY.md) · [Native Windows and CUDA](docs/NATIVE.md) · [CI workflow](.github/workflows/quality.yml)
 
 The checked-in reports describe the reference run. Fresh builds create their own registry, reports and model files in Docker volumes. Hardware and library differences can change results.
