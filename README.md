@@ -32,7 +32,7 @@ The table preserves the original seed 42 results. Across [five independent LSTM 
 
 - **Hold out entire engines.** Two consecutive 30-cycle windows share 29 readings. Keeping each engine in one partition tests whether the model generalizes to a different engine.
 - **Cap training labels at 125 cycles.** Early sensor readings give little indication of how far away failure is. The cap treats long horizons alike during training. Scoring against uncapped lifetimes makes the cost of that choice visible.
-- **Select on validation RMSE.** The [registry policy](reports/mlops/README.md) gives extra weight to large errors through RMSE. XGBoost ranked first on that measure. The LSTM had the lowest validation MAE, and the official test leaves the ordering of XGBoost and Random Forest uncertain.
+- **Select on validation RMSE.** The [registry policy](reports/mlops/README.md) gives extra weight to large errors through RMSE. XGBoost ranked first on that measure. Only one of the [five LSTM runs](reports/lstm-seeds/scores.csv) had a lower validation MAE than XGBoost (16.930 cycles for seed 42 versus 17.034 for XGBoost). The five runs averaged 17.275 cycles. The official test leaves the ordering of XGBoost and Random Forest uncertain.
 
 ## Architecture
 
